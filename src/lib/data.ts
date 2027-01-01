@@ -2,14 +2,14 @@ export const SITE = {
   name: "UNIFYX",
   tagline: "BUILD. CONNECT. TRANSFORM.",
   strapline: "Turning Business Challenges Into Digital Solutions.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://unifyx-xi.vercel.app",
   location: "Zimbabwe",
   closing: "Technology designed around the way your business works.",
 };
 
-export const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
-export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
-export const CONTACT_PHONE = process.env.NEXT_PUBLIC_PHONE_NUMBER || "";
+export const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "263780022901").replace(/[^0-9]/g, "");
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "prosperchivige2@gmail.com";
+export const CONTACT_PHONE = process.env.NEXT_PUBLIC_PHONE_NUMBER || "+263790310020";
 export function whatsappLink(message = "Hello UNIFYX, I would like to discuss a project for my business.") {
   if (!WHATSAPP_NUMBER) return null;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;

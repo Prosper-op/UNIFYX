@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ service?: string; industry?: string }> }) {
   const sp = await searchParams;
   const wa = whatsappLink("Hello UNIFYX, I'd like to discuss a project for my business.");
+  const formAvailable = process.env.DATABASE_BACKEND === "supabase" && Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
   const serviceMap: Record<string, string> = {
     "Custom Business Management Systems": "Custom Management Systems",
     "Inventory & Stock Management": "Inventory Management",
@@ -28,10 +29,10 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
     <>
       <PageHero eyebrow="Contact Us" crumb="Contact"
         title="Let's discuss how technology can improve the way your business operates"
-        intro="Use the enquiry form and we'll respond with next steps. Prefer a quicker conversation? WhatsApp us — or simply describe your challenge below and we'll take it from there." />
+        intro={formAvailable ? "Tell us about your business and we'll respond with practical next steps." : "Talk directly with UNIFYX about the system or digital solution your business needs."} />
       <section className="py-14 sm:py-16">
         <div className="container-x grid items-start gap-8 lg:grid-cols-[1.6fr_1fr]">
-          <Reveal><EnquiryForm initialService={initialService} initialIndustry={sp.industry || ""} /></Reveal>
+          <Reveal><EnquiryForm initialService={initialService} initialIndustry={sp.industry || ""} formAvailable={formAvailable} /></Reveal>
           <div className="space-y-5">
             <Reveal delay={60}>
               <div className="card p-6">

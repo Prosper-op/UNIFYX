@@ -1,12 +1,25 @@
 "use client";
 import { useState } from "react";
-import { SERVICE_OPTIONS, BUDGET_OPTIONS, CONTACT_METHODS, INDUSTRIES, whatsappLink } from "@/lib/data";
+import { SERVICE_OPTIONS, BUDGET_OPTIONS, CONTACT_METHODS, INDUSTRIES, whatsappLink, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/data";
 import { Icon } from "@/components/ui";
 
-export default function EnquiryForm({ initialService = "", initialIndustry = "" }: { initialService?: string; initialIndustry?: string }) {
+export default function EnquiryForm({ initialService = "", initialIndustry = "", formAvailable = false }: { initialService?: string; initialIndustry?: string; formAvailable?: boolean }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState("");
   const wa = whatsappLink();
+
+  if (!formAvailable) return (
+    <section className="card p-7 sm:p-9" aria-labelledby="enquiry-heading">
+      <h2 id="enquiry-heading" className="font-display text-2xl font-extrabold">Start a project conversation</h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted">Our online enquiry form is being connected. You can reach the UNIFYX team directly using any of these channels.</p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        {wa ? <a href={wa} target="_blank" rel="noreferrer" className="btn-primary">WhatsApp us <Icon name="arrow" size={16} /></a> : null}
+        {CONTACT_EMAIL ? <a href={`mailto:${CONTACT_EMAIL}`} className="btn-secondary">Email UNIFYX</a> : null}
+        {CONTACT_PHONE ? <a href={`tel:${CONTACT_PHONE.replace(/\s/g, "")}`} className="btn-secondary">Call UNIFYX</a> : null}
+      </div>
+      <p className="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-slate-500">By contacting us, you agree to our <a href="/privacy" className="underline hover:text-cyanx">Privacy Policy</a>.</p>
+    </section>
+  );
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -40,7 +53,9 @@ export default function EnquiryForm({ initialService = "", initialIndustry = "" 
   return (
     <form onSubmit={onSubmit} noValidate className="card p-7 sm:p-9" aria-label="Project enquiry form">
       <h2 className="font-display text-2xl font-extrabold">Start a project enquiry</h2>
-      <p className="mt-2 text-sm leading-relaxed text-muted">Tell us about your business and the challenge you&apos;re facing. Fields marked <span className="text-cyanx">*</span> are required. We respond to every genuine enquiry.</p>
+      <p className="mt-2 text-sm leading-relaxed text-muted">Tell us about your business and the challenge you&apos;re facing. Fields marked <span className="text-cyanx">*</span> are required.</p>
+
+      {!formAvailable ? <div role="status" className="mt-5 rounded-xl border border-amber-300/30 bg-amber-300/[0.06] px-4 py-3.5 text-sm leading-relaxed text-amber-100">Online form submissions are being set up. Please contact us directly using WhatsApp, email or phone below; those channels are available now.</div> : null}
 
       {error ? (
         <div role="alert" className="mt-5 rounded-xl border border-red-400/40 bg-red-400/[0.08] px-4 py-3.5 text-[14.5px] text-red-200">{error}</div>
@@ -95,9 +110,9 @@ export default function EnquiryForm({ initialService = "", initialIndustry = "" 
         </div>
       </fieldset>
 
-      <button type="submit" disabled={state === "sending"} className="btn-primary mt-7 w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
+      {formAvailable ? <button type="submit" disabled={state === "sending"} className="btn-primary mt-7 w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
         {state === "sending" ? "Sending your enquiry…" : <>Send Enquiry <Icon name="arrow" size={16} /></>}
-      </button>
+      </button> : null}
       <p className="mt-3 text-xs leading-relaxed text-slate-500">By submitting, you agree to our <a href="/privacy" className="underline hover:text-cyanx">Privacy Policy</a>. We only use these details to respond to your enquiry.</p>
 
       {wa ? (
