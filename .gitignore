@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.env*.local
+.env
+data/*.db
+data/*.db-wal
+data/*.db-shm
+*.log
+.DS_Store
+*.tsbuildinfo
