@@ -22,8 +22,7 @@ npm run dev                  # http://localhost:3000  (admin: /admin/login)
 npm run build && npm start   # production
 npm run typecheck
 ```
-Default dev admin (change before any deployment): `admin@unifyx.local` / `change-me-admin`
-— set `ADMIN_PASSWORD_HASH` (see `.env.example` for the generator one-liner) and a strong `ADMIN_SESSION_SECRET`.
+For local admin access, set a private `ADMIN_PASSWORD_HASH` and `ADMIN_SESSION_SECRET` in `.env.local`. Production never accepts the development password fallback; leave the admin unavailable until both values are configured.
 
 ## Configuration that matters
 | Variable | Effect |
@@ -33,7 +32,7 @@ Default dev admin (change before any deployment): `admin@unifyx.local` / `change
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for SEO metadata/sitemap/robots. |
 | `DATABASE_BACKEND=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Vercel production database. Keep the service-role key server-only. Run `supabase/schema.sql` and `supabase/seed.sql` in Supabase first. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`/`ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` | Server-side admin auth (scrypt-verified, HMAC session cookie). |
-| `DATABASE_PATH` | SQLite file (default `./data/unifyx.db`, auto-created + seeded). |
+| `DATABASE_PATH` | Local SQLite file (default `./data/unifyx.db`); production demo reads use `/tmp`, and production writes require Supabase. |
 | `NOTIFY_WEBHOOK_URL` | Optional POST of new-enquiry alerts (Slack/Discord/email bridge). |
 
 ## Security
@@ -46,10 +45,13 @@ View/manage enquiries (status pipeline New → Won/Closed, reply-by-email, delet
 portfolio CRUD (publish/hide, modules/stack/outcomes, preview style, accent) ·
 first-party analytics (page views, top pages, enquiries by service/status).
 
-## Deploy on Vercel with `unifyx.co.zw`
+## Deploy on Vercel
+
+The temporary public address is `https://unifyx-xi.vercel.app`. Set `NEXT_PUBLIC_SITE_URL` to that address while using it; Vercel manages its DNS and HTTPS. Production enquiries and admin changes remain unavailable until a persistent Supabase database and private credentials are configured.
+
 1. Create a Supabase project, then run `supabase/schema.sql` and `supabase/seed.sql` in its SQL editor.
-2. Import this repository into Vercel and set `DATABASE_BACKEND=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL=https://unifyx.co.zw`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, and a random `ADMIN_SESSION_SECRET` in the Production environment.
-3. Add `unifyx.co.zw` and `www.unifyx.co.zw` in Vercel project Domains. Copy the exact A/CNAME verification records Vercel shows into the domain registrar’s DNS zone. Preserve existing MX/TXT records used for email.
+2. Set `DATABASE_BACKEND=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, and a random `ADMIN_SESSION_SECRET` in Vercel's Production environment. Keep the service-role key server-only.
+3. When `unifyx.co.zw` is ready, set `NEXT_PUBLIC_SITE_URL=https://unifyx.co.zw`, then add `unifyx.co.zw` and `www.unifyx.co.zw` in Vercel project Domains. Copy Vercel's exact DNS records into the domain registrar’s DNS zone and preserve existing MX/TXT records used for email.
 4. Wait for Vercel to verify DNS and issue HTTPS, then check the homepage, `/work`, `/sitemap.xml`, contact form, and `/admin/login` on the production domain.
 
 ## SEO
